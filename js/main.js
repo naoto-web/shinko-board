@@ -31,6 +31,36 @@ var MAIN = (function () {
     document.getElementById('home').appendChild(UI.el('div', { class: 'notice', text: text }));
   }
 
+  // もらったリンクをまるごと貼っても、鍵だけ貼ってもよい
+  function extractKey(text) {
+    var s = String(text || '').trim();
+    var m = /[?&#]k=([A-Za-z0-9]+)/.exec(s);
+    if (m) return m[1];
+    return /^[A-Za-z0-9]{16,64}$/.test(s) ? s : '';
+  }
+
+  // 鍵を入れる画面。iPhoneのホーム画面アプリは Safari と保存場所が別で、リンクで開いても鍵が入らないため、アプリの中で貼れるようにする
+  function keyGate(text) {
+    var home = document.getElementById('home');
+    home.innerHTML = '';
+    var input = UI.el('textarea', { class: 'keybox', rows: '3', placeholder: 'もらったリンクをここに貼る' });
+    var go = UI.el('button', { class: 'btn main', text: 'これで開く', onclick: function () {
+      var k = extractKey(input.value);
+      if (!k) { UI.toast('リンクが読み取れませんでした。もらった文をそのまま貼ってください', true); return; }
+      if (!STORE.setKey(k)) return;
+      app.me = null;
+      meFresh = false;
+      notice('読んでいます…');
+      load();
+    } });
+    home.appendChild(UI.el('div', { class: 'keygate' }, [
+      UI.el('div', { class: 'keygate-title', text: text }),
+      UI.el('div', { class: 'hint', text: 'もらったリンク（https://… で始まる1行）をコピーして、下に貼ってください。' }),
+      input,
+      UI.el('div', { class: 'btns' }, [go])
+    ]));
+  }
+
   function load() {
     if (loading) return Promise.resolve();
     loading = true;
@@ -48,7 +78,8 @@ var MAIN = (function () {
     }).catch(function (e) {
       stamp('読めませんでした');
       UI.toast(e.message, true);
-      if (!app.me) notice(e.message === '鍵が違います' ? '鍵が違います。もらったリンクをもう一度開いてください。' : 'つながりませんでした。↻ で読み直してください。');
+      if (e.message === '鍵が違います') { app.me = null; document.getElementById('kubunBar').innerHTML = ''; keyGate('鍵が違います'); }
+      else if (!app.me) notice('つながりませんでした。↻ で読み直してください。');
     }).then(function () { loading = false; });
   }
 
@@ -102,7 +133,7 @@ var MAIN = (function () {
       load();
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && app.me) load(); });
-    if (!STORE.getKey()) { notice('鍵つきのリンクから開いてください。'); return; }
+    if (!STORE.getKey()) { keyGate('最初の1回だけ、鍵を入れます'); return; }
     STORE.loadSnap().then(function (snap) {
       if (snap && snap.me && !app.me && snap.who === STORE.getKey().slice(0, 8)) {
         app.me = snap.me;

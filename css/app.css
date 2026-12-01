@@ -101,3 +101,13 @@ button { cursor: pointer; }
 .toast { position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%); background: #111; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 14px; z-index: 30; max-width: 90vw; }
 .toast.err { background: #c00; }
 .notice { margin-top: 40px; text-align: center; color: #444; }
+.keygate { margin-top: 28px; }
+.keygate-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+.keybox { width: 100%; border: 1px solid #bbb; border-radius: 8px; padding: 8px; margin-top: 8px; font-size: 16px; }
+
+/* iPhoneのホーム画面アプリ：時計の下・ホームバーの上を空ける。入力欄は16px（小さいと押したとき画面が勝手に拡大する） */
+.top { padding-top: calc(10px + env(safe-area-inset-top)); }
+#app { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.fab { bottom: calc(20px + env(safe-area-inset-bottom)); }
+.sheet-body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.field input[type=text], .field input[type=datetime-local], .field select, .field textarea { font-size: 16px; }

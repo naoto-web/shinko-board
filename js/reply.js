@@ -128,7 +128,8 @@ var REPLY = (function () {
   function lineText(app, o) {
     var t = '【進行ボード】#' + o.no + ' ' + o.title;
     if (o.due) t += '\n期限：' + UI.dueText(o.due);
-    return t + '\n' + location.origin + location.pathname + '?n=' + o.no;
+    // リンクは付けない。iPhoneではLINEから開いた画面とホーム画面のアプリで鍵が別＝リンクを押しても開けないため
+    return t + '\nホーム画面の「進行ボード」を開いて、#' + o.no + ' を押してください';
   }
 
   function zei(app, o) {
