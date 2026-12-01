@@ -12,6 +12,8 @@ var LIST = (function () {
     return x < y ? -1 : x > y ? 1 : a.no - b.no;
   }
   function byCall(a, b) {
+    var p = (a.state === '声かけ中' ? 0 : 1) - (b.state === '声かけ中' ? 0 : 1);
+    if (p) return p;
     var x = a.order == null ? 99 : a.order, y = b.order == null ? 99 : b.order;
     return x !== y ? x - y : byDue(a, b);
   }
@@ -26,9 +28,9 @@ var LIST = (function () {
     if (o.state === 'まだ') meta.push(el('span', { class: 'badge', text: 'まだ' + (o.why ? '：' + o.why : '') }));
     if (o.state === '確認待ち') meta.push(el('span', { class: 'badge call', text: '確認待ち' }));
     if (o.state === '取り下げ') meta.push(el('span', { class: 'badge', text: '取り下げ' }));
-    if (o.due) meta.push(el('span', { class: 'due' + (late ? ' late' : ''), text: (late ? '期限切れ ' : '〆') + UI.dueText(o.due) }));
+    if (o.due) meta.push(el('span', { class: 'due' + (late ? ' late' : ''), text: (late ? '期限切れ ' : '期限 ') + UI.dueText(o.due) }));
     if (o.kubun) meta.push(el('span', { text: o.kubun }));
-    if (o.proof && o.kind === 'やること') meta.push(el('span', { text: '写真あり' }));
+    if (o.proof && o.kind === 'やること') meta.push(el('span', { text: '写真が要る' }));
     if (app.viewSide === 'z' && !o.show && o.kind !== 'メモ') meta.push(el('span', { text: '見せない' }));
     return el('button', { class: 'row' + (closed(o) ? ' closed' : ''), onclick: function () { EDIT.open(app, o); } }, [
       el('span', { class: 'no', text: '#' + o.no }),
