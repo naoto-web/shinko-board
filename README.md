@@ -1,0 +1,2 @@
+# shinko-board
+shinko-board
