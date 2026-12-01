@@ -1,0 +1,60 @@
+// ui.js — 画面の小さな部品（要素づくり・お知らせ・期限の表示）
+var UI = (function () {
+  var WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+
+  var toastTimer = null;
+  function toast(text, isErr) {
+    var t = document.getElementById('toast');
+    t.textContent = text;
+    t.className = 'toast' + (isErr ? ' err' : '');
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, isErr ? 6000 : 2200);
+  }
+
+  // 期限の文字（2026-12-04 か 2026-12-04 18:00）→ Date。時刻なしはその日の終わり
+  function dueDate(s) {
+    if (!s) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?$/.exec(s);
+    if (!m) return null;
+    if (m[4] == null) return new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59);
+    return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], 0);
+  }
+
+  function isLate(item) {
+    if (item.state === '済み' || item.state === '取り下げ') return false;
+    var d = dueDate(item.due);
+    return !!d && d.getTime() < Date.now();
+  }
+
+  function dueText(s) {
+    var d = dueDate(s);
+    if (!d) return '';
+    var t = (d.getMonth() + 1) + '/' + d.getDate() + '(' + WEEK[d.getDay()] + ')';
+    if (s.length > 10) t += ' ' + s.slice(11);
+    return t;
+  }
+
+  // 期限の文字 ⇔ 入力欄（datetime-local）の値
+  function dueToInput(s) {
+    if (!s) return '';
+    return s.length > 10 ? s.replace(' ', 'T') : s + 'T23:59';
+  }
+  function inputToDue(v) { return v ? v.replace('T', ' ').slice(0, 16) : ''; }
+
+  return { el: el, toast: toast, dueDate: dueDate, isLate: isLate, dueText: dueText, dueToInput: dueToInput, inputToDue: inputToDue };
+})();
