@@ -26,6 +26,8 @@ var LIST = (function () {
     if (opt && opt.turn) meta.push(el('span', { class: 'badge' + (o.turn === app.viewSide ? ' turn-me' : ''), text: sideName(app, o.turn) + 'の番' }));
     if (o.state === '声かけ中') meta.push(el('span', { class: 'badge call', text: '声かけ中' }));
     if (o.state === 'まだ') meta.push(el('span', { class: 'badge', text: 'まだ' + (o.why ? '：' + o.why : '') }));
+    if (o.state === 'まだ' && o.when) meta.push(el('span', { text: 'できそうな日 ' + UI.dueText(o.when) }));
+    if (o.state !== 'まだ' && o.why && o.why.indexOf('やり直し') === 0) meta.push(el('span', { class: 'badge late', text: 'やり直し' }));
     if (o.state === '確認待ち') meta.push(el('span', { class: 'badge call', text: '確認待ち' }));
     if (o.state === '取り下げ') meta.push(el('span', { class: 'badge', text: '取り下げ' }));
     if (o.due) meta.push(el('span', { class: 'due' + (late ? ' late' : ''), text: (late ? '期限切れ ' : '期限 ') + UI.dueText(o.due) }));
@@ -43,6 +45,7 @@ var LIST = (function () {
     var kids = [el('div', { class: 'title', text: '#' + o.no + ' ' + o.title })];
     if (o.due) kids.push(el('div', { class: 'line' + (late ? ' late' : ''), text: (late ? '期限切れ ' : '') + UI.dueText(o.due) + ' まで' }));
     if (o.after) kids.push(el('div', { class: 'line', text: '過ぎたら：' + o.after }));
+    if (o.why && o.why.indexOf('やり直し') === 0) kids.push(el('div', { class: 'line late', text: o.why }));
     return el('button', { class: 'card' + (late ? ' late' : ''), onclick: function () { EDIT.open(app, o); } }, kids);
   }
 
@@ -97,11 +100,16 @@ var LIST = (function () {
       top.forEach(function (o) { g.appendChild(card(app, o)); });
       home.appendChild(g);
       home.appendChild(group('', sideName(app, 'k') + 'の番', work.filter(function (o) { return o.turn === 'k'; }).sort(byDue), function (o) { return row(app, o); }));
-      home.appendChild(group('', sideName(app, 'z') + 'の番', work.filter(function (o) { return o.turn === 'z'; }).sort(byDue), function (o) { return row(app, o); }));
+      var waiting = work.filter(function (o) { return o.state === '確認待ち'; }).sort(byDue);
+      if (waiting.length) home.appendChild(group('', '確認待ち（送ってある）', waiting, function (o) { return row(app, o); }));
+      home.appendChild(group('', sideName(app, 'z') + 'の番', work.filter(function (o) { return o.turn === 'z' && o.state !== '確認待ち'; }).sort(byDue), function (o) { return row(app, o); }));
     } else {
-      var mine = work.filter(function (o) { return o.turn === 'z' || o.state === '確認待ち'; }).sort(byDue);
-      var late = work.filter(function (o) { return o.turn === 'k' && o.state !== '確認待ち' && UI.isLate(o); }).sort(byDue);
-      var theirs = work.filter(function (o) { return o.turn === 'k' && o.state !== '確認待ち' && !UI.isLate(o); }).sort(byCall);
+      // 税理士側がいま動くもの＝自分の番・確認待ち（写真を見る）・「いつできそうか」が出ている「まだ」
+      var needMe = function (o) { return o.turn === 'z' || o.state === '確認待ち' || (o.state === 'まだ' && !!o.when); };
+      var first = function (o) { return o.state === '確認待ち' ? 0 : (o.state === 'まだ' ? 1 : 2); };
+      var mine = work.filter(needMe).sort(function (a, b) { return first(a) - first(b) || byDue(a, b); });
+      var late = work.filter(function (o) { return !needMe(o) && UI.isLate(o); }).sort(byDue);
+      var theirs = work.filter(function (o) { return !needMe(o) && !UI.isLate(o); }).sort(byCall);
       home.appendChild(group('now', 'いま' + sideName(app, 'z') + 'が動くもの', mine, function (o) { return row(app, o); }, 'ありません'));
       if (late.length) home.appendChild(group('late', '期限を過ぎている（' + sideName(app, 'k') + 'の番）', late, function (o) { return row(app, o); }));
       home.appendChild(group('', sideName(app, 'k') + 'の番', theirs, function (o) { return row(app, o); }, 'ありません'));

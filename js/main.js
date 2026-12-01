@@ -44,6 +44,7 @@ var MAIN = (function () {
       stamp('最新：' + res.time.slice(5, 16));
       paint();
       if (app.viewSide === app.me.side) STORE.saveSnap({ me: app.me, items: app.items, time: res.time });
+      openAsked();
     }).catch(function (e) {
       stamp('読めませんでした');
       UI.toast(e.message, true);
@@ -60,13 +61,21 @@ var MAIN = (function () {
     STORE.saveSnap({ me: app.me, items: app.items, time: item.up });
   }
 
+  // LINEに貼った1行のリンク（?n=番号）から来たら、読み終わったあとその件を開く
+  var openNo = 0;
+
   function takeKeyFromUrl() {
-    var u = new URL(location.href), k = u.searchParams.get('k');
-    if (!k) return;
-    if (STORE.setKey(k)) {
-      u.searchParams.delete('k');
-      history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
-    }
+    var u = new URL(location.href), k = u.searchParams.get('k'), n = u.searchParams.get('n');
+    if (n) { openNo = Number(n) || 0; u.searchParams.delete('n'); }
+    if (k && STORE.setKey(k)) u.searchParams.delete('k');
+    if (k || n) history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+  }
+
+  function openAsked() {
+    if (!openNo || !app.me) return;
+    var hit = app.items.filter(function (o) { return o.no === openNo; })[0];
+    openNo = 0;
+    if (hit) EDIT.open(app, hit); else UI.toast('その番号の件は見つかりませんでした', true);
   }
 
   function setupInstall() {

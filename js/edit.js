@@ -41,7 +41,10 @@ var EDIT = (function () {
     add('区分', o.kubun);
     add('くわしい説明', o.body);
     add('証拠', o.kind === 'やること' ? (o.proof ? '写真・スクショが要る' : '要らない') : '');
-    show([head('#' + o.no + ' ' + o.title), dl]);
+    var redo = (o.why && o.why.indexOf('やり直し') === 0) ? el('div', { class: 'reply-title warn', text: o.why }) : null;
+    var mada = (o.state === 'まだ') ? el('div', { class: 'hint', text: '「まだ」と伝えてあります（' + (o.why || '') + (o.when ? '・できそうな日 ' + UI.dueText(o.when) : '') + '）' }) : null;
+    var wait = (o.state === '確認待ち') ? el('div', { class: 'hint', text: '送ってあります。' + sideName(app, 'z') + 'の確認を待っています' }) : null;
+    show([head('#' + o.no + ' ' + o.title), redo, mada, wait, REPLY.komon(app, o), dl, app.me.side === 'k' ? REPLY.photos(o) : null]);
   }
 
   // ── 直す・足す ──
@@ -150,6 +153,7 @@ var EDIT = (function () {
     show([
       head(isNew ? '件を足す' : '#' + o.no),
       stateLine,
+      isNew ? null : REPLY.zei(app, o),
       el('div', { class: 'field' }, [el('label', { text: '件名（1件に作業は1つ）' }), fTitle]),
       el('div', { class: 'two' }, [
         el('div', { class: 'field' }, [el('label', { text: '種類' }), fKind]),

@@ -56,5 +56,26 @@ var UI = (function () {
   }
   function inputToDue(v) { return v ? v.replace('T', ' ').slice(0, 16) : ''; }
 
-  return { el: el, toast: toast, dueDate: dueDate, isLate: isLate, dueText: dueText, dueToInput: dueToInput, inputToDue: inputToDue };
+  // 写真を長い辺1600pxまでのJPEGにして、base64の文字で返す（送る量を小さくする）
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * s);
+        c.height = Math.round(img.height * s);
+        var g = c.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.8).split(',')[1]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error(file.name)); };
+      img.src = url;
+    });
+  }
+
+  return { shrink: shrink, el: el, toast: toast, dueDate: dueDate, isLate: isLate, dueText: dueText, dueToInput: dueToInput, inputToDue: inputToDue };
 })();
