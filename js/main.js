@@ -37,13 +37,13 @@ var MAIN = (function () {
     stamp('読んでいます…');
     var first = meFresh ? Promise.resolve({}) : API.post('me');
     return first.then(function (res) {
-      if (res.side) { app.me = res; meFresh = true; if (res.side === 'k') app.viewSide = 'k'; }
+      if (res.side) { app.me = res; meFresh = true; app.viewSide = res.side; }
       return API.post('list', app.me.side === 'z' && app.viewSide === 'k' ? { as: 'k' } : {});
     }).then(function (res) {
       app.items = res.items;
       stamp('最新：' + res.time.slice(5, 16));
       paint();
-      if (app.viewSide === app.me.side) STORE.saveSnap({ me: app.me, items: app.items, time: res.time });
+      if (app.viewSide === app.me.side) STORE.saveSnap({ who: STORE.getKey().slice(0, 8), me: app.me, items: app.items, time: res.time });
       openAsked();
     }).catch(function (e) {
       stamp('読めませんでした');
@@ -58,7 +58,7 @@ var MAIN = (function () {
     app.items.forEach(function (o, n) { if (o.no === item.no) i = n; });
     if (i >= 0) app.items[i] = item; else app.items.push(item);
     paint();
-    STORE.saveSnap({ me: app.me, items: app.items, time: item.up });
+    STORE.saveSnap({ who: STORE.getKey().slice(0, 8), me: app.me, items: app.items, time: item.up });
   }
 
   // LINEに貼った1行のリンク（?n=番号）から来たら、読み終わったあとその件を開く
@@ -104,7 +104,7 @@ var MAIN = (function () {
     document.addEventListener('visibilitychange', function () { if (!document.hidden && app.me) load(); });
     if (!STORE.getKey()) { notice('鍵つきのリンクから開いてください。'); return; }
     STORE.loadSnap().then(function (snap) {
-      if (snap && snap.me && !app.me) {
+      if (snap && snap.me && !app.me && snap.who === STORE.getKey().slice(0, 8)) {
         app.me = snap.me;
         app.items = snap.items || [];
         app.viewSide = snap.me.side;
