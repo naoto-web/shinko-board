@@ -1,6 +1,6 @@
 // main.js — 起動（鍵の取り込み→前回の写しを先に出す→最新を読む）・相手の画面への切り替え・インストール
 var MAIN = (function () {
-  var app = { me: null, items: [], viewSide: 'z', kubun: '' };
+  var app = { me: null, items: [], viewSide: 'z', kubun: '', who: '' };
   var loading = false;
   // 鍵の持ち主・台帳の設定を、この起動でサーバーから読んだか（前回の写しのままなら false）
   var meFresh = false;
@@ -132,6 +132,7 @@ var MAIN = (function () {
     document.getElementById('btnAs').addEventListener('click', function () {
       app.viewSide = app.viewSide === 'z' ? 'k' : 'z';
       app.kubun = '';
+      app.who = '';
       paintChrome();
       load();
     });

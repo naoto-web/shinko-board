@@ -5,7 +5,7 @@ var LISTPC = (function () {
   var el = UI.el;
   var MIN_WIDTH = 1000;
   var VIEWS = [['open', '残っている'], ['mine', 'いま自分が動く'], ['late', '期限切れ'], ['closed', '済み・取り下げ'], ['all', 'すべて']];
-  var COLS = [['no', '#'], ['kind', '種類'], ['kubun', '区分'], ['title', '件名'], ['turn', '番'], ['state', '状態'], ['due', '期限'], ['up', '更新']];
+  var COLS = [['no', '#'], ['kind', '種類'], ['kubun', '区分'], ['who', '人'], ['title', '件名'], ['turn', '番'], ['state', '状態'], ['due', '期限'], ['up', '更新']];
   var f = { view: 'open', turn: '', kind: '', q: '' };
   var sort = { key: 'pri', asc: true };
   var picked = {};
@@ -23,6 +23,7 @@ var LISTPC = (function () {
 
   function hit(app, o) {
     if (app.kubun && o.kubun !== app.kubun) return false;
+    if (!UI.hasWho(o, app.who)) return false;
     if (f.turn && o.turn !== f.turn) return false;
     if (f.kind && o.kind !== f.kind) return false;
     if (f.view === 'open' && closed(o)) return false;
@@ -199,6 +200,7 @@ var LISTPC = (function () {
         el('td', { class: 'pc-c-no', text: '#' + o.no }),
         el('td', { class: 'pc-c-kind', text: o.kind }),
         el('td', { class: 'pc-c-kubun', text: o.kubun }),
+        el('td', { class: 'pc-c-who', text: o.who || '' }),
         el('td', { class: 'pc-c-title' }, titleCell(o)),
         el('td', { class: 'pc-c-turn', text: sideName(app, o.turn) }),
         el('td', { class: 'pc-c-state' }, stateCell(o)),
@@ -221,6 +223,14 @@ var LISTPC = (function () {
     return chips(pairs, app.kubun, function (k) { app.kubun = k; render(app); });
   }
 
+  function whoChips(app) {
+    var list = UI.whoList(app.items);
+    if (list.indexOf(app.who) < 0) app.who = '';
+    if (!list.length) return null;
+    var pairs = [['', 'すべて']].concat(list.map(function (w) { return [w, w]; }));
+    return chips(pairs, app.who, function (w) { app.who = w; render(app); });
+  }
+
   function line(label, node) {
     return node ? el('div', { class: 'pc-line' }, [el('span', { class: 'pc-label', text: label }), node]) : null;
   }
@@ -229,6 +239,7 @@ var LISTPC = (function () {
     var home = document.getElementById('home');
     home.innerHTML = '';
     document.getElementById('kubunBar').innerHTML = '';
+    document.getElementById('whoBar').innerHTML = '';
     var known = {};
     app.items.forEach(function (o) { known[o.no] = 1; });
     Object.keys(picked).forEach(function (n) { if (!known[n]) delete picked[n]; });
@@ -246,6 +257,7 @@ var LISTPC = (function () {
       line('番', chips(turns, f.turn, function (v) { f.turn = v; render(app); })),
       line('種類', chips(kinds, f.kind, function (v) { f.kind = v; render(app); })),
       line('区分', kubunChips(app)),
+      line('人', whoChips(app)),
       line('並び', chips([['pri', '優先の順'], ['due', '期限の近い順'], ['no', '番号順']], sort.key, function (v) { sort.key = v; sort.asc = true; render(app); })),
       el('div', { class: 'pc-line' }, [el('span', { class: 'pc-label', text: 'さがす' }), fQ, countBox])
     ]);

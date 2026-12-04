@@ -111,6 +111,7 @@ button { cursor: pointer; }
 .fab { bottom: calc(20px + env(safe-area-inset-bottom)); }
 .sheet-body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 .field input[type=text], .field input[type=datetime-local], .field select, .field textarea { font-size: 16px; }
+#whoBar { padding-top: 4px; }
 
 /* ── パソコン用（幅が広い・税理士側が自分の画面を見ているときだけ body に .pc が付く）──
    左＝1件1行の表、右＝件の詳細。スマホの並びには影響しない */
@@ -156,6 +157,7 @@ body.pc .sheet-body { position: static; height: 100%; max-height: none; max-widt
 .pc-c-no { width: 52px; font-variant-numeric: tabular-nums; color: #555; white-space: nowrap; }
 .pc-c-kind { width: 76px; white-space: nowrap; }
 .pc-c-kubun { width: 96px; }
+.pc-c-who { width: 92px; font-size: 13px; }
 .pc-c-turn { width: 64px; white-space: nowrap; }
 .pc-c-state { width: 112px; }
 .pc-c-due { width: 156px; white-space: nowrap; font-variant-numeric: tabular-nums; }

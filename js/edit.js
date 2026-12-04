@@ -39,6 +39,7 @@ var EDIT = (function () {
     add('期限', o.due ? UI.dueText(o.due) + (UI.isLate(o) ? '（過ぎています）' : '') : '');
     add('期限を過ぎたら', o.after);
     add('区分', o.kubun);
+    add('人', o.who);
     add('くわしい説明', o.body);
     add('証拠', o.kind === 'やること' ? (o.proof ? '写真・スクショが要る' : '要らない') : '');
     var redo = (o.why && o.why.indexOf('やり直し') === 0) ? el('div', { class: 'reply-title warn', text: o.why }) : null;
@@ -64,6 +65,9 @@ var EDIT = (function () {
     var fKubun = el('select', {}, kubunList.map(function (k) { return el('option', { value: k, text: k || '（なし）', selected: k === v.kubun }); }));
     var fDue = el('input', { type: 'datetime-local', value: UI.dueToInput(v.due) });
     var fAfter = el('input', { type: 'text', value: v.after, placeholder: '例：12/5 9:00 に電話します' });
+    var whoId = 'whoList' + Date.now();
+    var fWho = el('input', { type: 'text', value: v.who || '', list: whoId, placeholder: 'だれの分か（複数は「・」で区切る）' });
+    var whoData = el('datalist', { id: whoId }, UI.whoList(app.items).map(function (w) { return el('option', { value: w }); }));
     var fLink = el('input', { type: 'text', value: v.link, placeholder: 'カレンダーの予定・正本mdの場所（相手には出ない）' });
     var fProof = el('input', { type: 'checkbox', checked: v.proof });
     var fShow = el('input', { type: 'checkbox', checked: v.show });
@@ -97,7 +101,7 @@ var EDIT = (function () {
       return {
         kind: k, title: fTitle.value.trim(), body: fBody.value, kubun: fKubun.value, turn: v.turn,
         due: k === '聞くこと' ? '' : UI.inputToDue(fDue.value), after: k === '聞くこと' ? '' : fAfter.value.trim(),
-        proof: k === 'やること' ? fProof.checked : false, show: k === 'メモ' ? false : fShow.checked, link: fLink.value.trim()
+        proof: k === 'やること' ? fProof.checked : false, show: k === 'メモ' ? false : fShow.checked, link: fLink.value.trim(), who: fWho.value.trim()
       };
     }
 
@@ -161,6 +165,7 @@ var EDIT = (function () {
       ]),
       kindHint,
       el('div', { class: 'field' }, [el('label', { text: 'どっちの番' }), el('div', { class: 'seg' }, [segZ, segK])]),
+      el('div', { class: 'field' }, [el('label', { text: '人（しぼり込みに使う）' }), fWho, whoData]),
       dueWrap,
       el('div', { class: 'field' }, [el('label', { text: 'くわしい説明' }), fBody]),
       proofRow, showRow,

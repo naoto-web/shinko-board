@@ -32,6 +32,7 @@ var LIST = (function () {
     if (o.state === '取り下げ') meta.push(el('span', { class: 'badge', text: '取り下げ' }));
     if (o.due) meta.push(el('span', { class: 'due' + (late ? ' late' : ''), text: (late ? '期限切れ ' : '期限 ') + UI.dueText(o.due) }));
     if (o.kubun) meta.push(el('span', { text: o.kubun }));
+    if (o.who) meta.push(el('span', { text: o.who }));
     if (o.proof && o.kind === 'やること') meta.push(el('span', { text: '写真が要る' }));
     if (app.viewSide === 'z' && !o.show && o.kind !== 'メモ') meta.push(el('span', { text: '見せない' }));
     return el('button', { class: 'row' + (closed(o) ? ' closed' : ''), onclick: function () { EDIT.open(app, o); } }, [
@@ -82,11 +83,23 @@ var LIST = (function () {
     });
   }
 
+  function renderWho(app) {
+    var bar = document.getElementById('whoBar');
+    bar.innerHTML = '';
+    var list = UI.whoList(app.items.filter(function (o) { return !closed(o); }));
+    if (list.indexOf(app.who) < 0) app.who = '';
+    if (!list.length) return;
+    [''].concat(list).forEach(function (w) {
+      bar.appendChild(el('button', { class: 'chip' + (app.who === w ? ' on' : ''), text: w || '人：すべて', onclick: function () { app.who = w; render(app); } }));
+    });
+  }
+
   function render(app) {
     var home = document.getElementById('home');
     home.innerHTML = '';
     renderKubun(app);
-    var items = app.items.filter(function (o) { return !app.kubun || o.kubun === app.kubun; });
+    renderWho(app);
+    var items = app.items.filter(function (o) { return (!app.kubun || o.kubun === app.kubun) && UI.hasWho(o, app.who); });
     var open = items.filter(function (o) { return !closed(o); });
     var me = app.viewSide, other = me === 'z' ? 'k' : 'z';
     var work = open.filter(function (o) { return o.kind !== '聞くこと' && o.kind !== 'メモ'; });

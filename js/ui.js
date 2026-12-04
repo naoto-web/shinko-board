@@ -77,5 +77,16 @@ var UI = (function () {
     });
   }
 
-  return { shrink: shrink, el: el, toast: toast, dueDate: dueDate, isLate: isLate, dueText: dueText, dueToInput: dueToInput, inputToDue: inputToDue };
+  // 件の「人」（だれの分か）。「・」「、」「,」で区切って複数入れられる。名前はコードに書かず、台帳に入っているものから作る
+  function whoOf(item) {
+    return String(item.who || '').split(/[・、,，\s]+/).filter(Boolean);
+  }
+  function whoList(items) {
+    var count = {}, order = [];
+    items.forEach(function (o) { whoOf(o).forEach(function (w) { if (!count[w]) { count[w] = 0; order.push(w); } count[w]++; }); });
+    return order.sort(function (a, b) { return count[b] - count[a]; });
+  }
+  function hasWho(item, who) { return !who || whoOf(item).indexOf(who) >= 0; }
+
+  return { whoOf: whoOf, whoList: whoList, hasWho: hasWho, shrink: shrink, el: el, toast: toast, dueDate: dueDate, isLate: isLate, dueText: dueText, dueToInput: dueToInput, inputToDue: inputToDue };
 })();
