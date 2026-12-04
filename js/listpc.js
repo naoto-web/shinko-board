@@ -7,7 +7,7 @@ var LISTPC = (function () {
   var VIEWS = [['open', '残っている'], ['mine', 'いま自分が動く'], ['late', '期限切れ'], ['closed', '済み・取り下げ'], ['all', 'すべて']];
   var COLS = [['no', '#'], ['kind', '種類'], ['kubun', '区分'], ['title', '件名'], ['turn', '番'], ['state', '状態'], ['due', '期限'], ['up', '更新']];
   var f = { view: 'open', turn: '', kind: '', q: '' };
-  var sort = { key: 'due', asc: true };
+  var sort = { key: 'pri', asc: true };
   var picked = {};
   var lastOpen = 0;
   var busy = false;
@@ -42,7 +42,24 @@ var LISTPC = (function () {
     if (key === 'due') return o.due || '9999';
     return String(o[key] == null ? '' : o[key]);
   }
+  // 優先の順：税理士側が動く件（確認待ち→「いつできそうか」つきのまだ→期限切れ→そのほか）→ 相手の番の期限切れ → 声かけ中・まだ → 相手の番 → 相手に聞くこと → メモ → 済み・取り下げ
+  //   同じ段の中は期限の近い順（期限なしは後ろ）→ 番号順
+  function rank(o) {
+    if (closed(o)) return 9;
+    if (o.kind === 'メモ') return 8;
+    var late = UI.isLate(o);
+    if (needMe(o)) return o.state === '確認待ち' ? 0 : (o.state === 'まだ' ? 1 : (late ? 2 : 3));
+    if (late) return 4;
+    if (o.state === '声かけ中' || o.state === 'まだ') return 5;
+    return o.kind === '聞くこと' ? 7 : 6;
+  }
   function compare(a, b) {
+    if (sort.key === 'pri') {
+      var r = rank(a) - rank(b);
+      if (r) return r;
+      var p = a.due || '9999', q = b.due || '9999';
+      return p < q ? -1 : p > q ? 1 : a.no - b.no;
+    }
     var x = sortValue(a, sort.key), y = sortValue(b, sort.key);
     var c = x < y ? -1 : x > y ? 1 : 0;
     if (!sort.asc) c = -c;
@@ -161,7 +178,7 @@ var LISTPC = (function () {
       var mark = sort.key === c[0] ? (sort.asc ? ' ▲' : ' ▼') : '';
       return el('th', { class: 'pc-c-' + c[0] + ' pc-sort', text: c[1] + mark, onclick: function () {
         if (sort.key === c[0]) sort.asc = !sort.asc; else { sort.key = c[0]; sort.asc = true; }
-        paintTable(app);
+        render(app);
       } });
     })));
     var body = el('tbody');
@@ -229,6 +246,7 @@ var LISTPC = (function () {
       line('番', chips(turns, f.turn, function (v) { f.turn = v; render(app); })),
       line('種類', chips(kinds, f.kind, function (v) { f.kind = v; render(app); })),
       line('区分', kubunChips(app)),
+      line('並び', chips([['pri', '優先の順'], ['due', '期限の近い順'], ['no', '番号順']], sort.key, function (v) { sort.key = v; sort.asc = true; render(app); })),
       el('div', { class: 'pc-line' }, [el('span', { class: 'pc-label', text: 'さがす' }), fQ, countBox])
     ]);
     home.appendChild(bar);
