@@ -23,7 +23,10 @@ var MAIN = (function () {
   function paint() {
     if (!app.me) return;
     paintChrome();
-    LIST.render(app);
+    // 画面の幅が広く、税理士側が自分の画面を見ているときだけパソコン用の表にする
+    var pc = LISTPC.on(app);
+    document.body.classList.toggle('pc', pc);
+    if (pc) LISTPC.render(app); else LIST.render(app);
   }
 
   function notice(text) {
@@ -133,6 +136,10 @@ var MAIN = (function () {
       load();
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && app.me) load(); });
+    // 窓の幅を変えてスマホの並び⇔パソコンの並びの境目をまたいだら、描き直す
+    window.addEventListener('resize', function () {
+      if (app.me && LISTPC.on(app) !== document.body.classList.contains('pc')) paint();
+    });
     if (!STORE.getKey()) { keyGate('最初の1回だけ、鍵を入れます'); return; }
     STORE.loadSnap().then(function (snap) {
       if (snap && snap.me && !app.me && snap.who === STORE.getKey().slice(0, 8)) {

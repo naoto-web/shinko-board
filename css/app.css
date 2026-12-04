@@ -111,3 +111,55 @@ button { cursor: pointer; }
 .fab { bottom: calc(20px + env(safe-area-inset-bottom)); }
 .sheet-body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 .field input[type=text], .field input[type=datetime-local], .field select, .field textarea { font-size: 16px; }
+
+/* ── パソコン用（幅が広い・税理士側が自分の画面を見ているときだけ body に .pc が付く）──
+   左＝1件1行の表、右＝件の詳細。スマホの並びには影響しない */
+body.pc #app { max-width: none; margin: 0; padding: 0 20px 60px; }
+body.pc:has(#sheet:not([hidden])) #app { margin-right: 480px; }
+body.pc .chips { display: none; }
+body.pc .fab { right: 24px; bottom: 24px; }
+body.pc:has(#sheet:not([hidden])) .fab { right: 504px; }
+body.pc .foot { align-items: flex-start; }
+
+body.pc .sheet { inset: 0 0 0 auto; width: 480px; }
+body.pc .sheet-back { display: none; }
+body.pc .sheet-body { position: static; height: 100%; max-height: none; max-width: none; border-radius: 0; border-left: 1px solid #bbb; padding: 14px 16px 24px; }
+
+.pc-bar { padding: 10px 0 4px; }
+.pc-line { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.pc-label { flex: none; width: 44px; font-size: 12px; color: #666; }
+.pc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pc-q { flex: 1; max-width: 520px; border: 1px solid #bbb; border-radius: 8px; padding: 6px 10px; font-size: 14px; background: #fff; }
+.pc-count { font-size: 13px; color: #666; white-space: nowrap; }
+
+.pc-bulk { position: fixed; left: 20px; bottom: 20px; z-index: 7; max-width: calc(100vw - 140px); box-shadow: 0 2px 10px rgba(0,0,0,.25); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border: 2px solid #111; border-radius: 10px; background: #fff; }
+.pc-bulk-count { font-weight: 700; font-size: 14px; margin-right: 4px; }
+.pc-sep { font-size: 12px; color: #666; margin-left: 8px; }
+.pc-due { border: 1px solid #bbb; border-radius: 8px; padding: 5px 8px; font-size: 13px; background: #fff; }
+.ghost.warn { border-color: #c00; color: #c00; }
+.ghost:disabled { opacity: .5; }
+
+.pc-tablebox { margin-top: 10px; }
+.pc-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.pc-table th { position: sticky; top: 52px; z-index: 3; text-align: left; font-size: 12px; font-weight: 700; color: #333; padding: 6px 8px; border-bottom: 2px solid #111; white-space: nowrap; background: #fff; }
+.pc-table th.pc-sort { cursor: pointer; user-select: none; }
+.pc-table th.pc-sort:hover { background: #f2f2f2; }
+.pc-table td { padding: 7px 8px; border-bottom: 1px solid #eee; vertical-align: top; word-break: break-word; }
+.pc-table tbody tr { cursor: pointer; }
+.pc-table tbody tr:hover { background: #f7f7f7; }
+.pc-table tbody tr.picked { background: #f0f0f0; }
+.pc-table tbody tr.opened { box-shadow: inset 3px 0 0 #111; }
+.pc-table tbody tr.closed td { color: #888; }
+.pc-table tbody tr.mine .pc-c-turn { font-weight: 700; }
+.pc-c-chk { width: 34px; text-align: center; }
+.pc-c-chk input { width: 17px; height: 17px; cursor: pointer; }
+.pc-c-no { width: 52px; font-variant-numeric: tabular-nums; color: #555; white-space: nowrap; }
+.pc-c-kind { width: 76px; white-space: nowrap; }
+.pc-c-kubun { width: 96px; }
+.pc-c-turn { width: 64px; white-space: nowrap; }
+.pc-c-state { width: 112px; }
+.pc-c-due { width: 156px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pc-c-due.late { color: #c00; font-weight: 700; }
+.pc-c-up { width: 56px; color: #888; font-size: 12px; white-space: nowrap; }
+.pc-sub { font-size: 12px; color: #777; }
+.pc-body { font-size: 12px; color: #777; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
